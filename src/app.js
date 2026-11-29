@@ -9,7 +9,7 @@ const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[c]));
 
-const fallbackSvg = `<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`;
+const fallbackSvg = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
 
 const imageSrc = p => {
   const raw = String(p.imagen || '').trim();
@@ -22,9 +22,14 @@ const imageSrc = p => {
   }
 };
 
-const imageTag = p => imageSrc(p)
-  ? `<img class="product-image" src="${safe(imageSrc(p))}" alt="Imagen de ${safe(p.nombre)}" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="image-fallback" hidden>${fallbackSvg}</span>`
-  : `<span class="image-fallback">${fallbackSvg}</span>`;
+const imageTag = p => {
+  const src = imageSrc(p);
+  if (!src) {
+    return '<span class="image-fallback">' + fallbackSvg + '</span>';
+  }
+  return '<img class="product-image" src="' + safe(src) + '" alt="Imagen de ' + safe(p.nombre) + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline-flex\';">' +
+         '<span class="image-fallback" style="display:none;">' + fallbackSvg + '</span>';
+};
 
 const asList = data => Array.isArray(data) ? data : (Array.isArray(data?.items) ? data.items : []);
 
@@ -38,32 +43,56 @@ try {
 }
 
 function aviso(message) {
-  $('aviso').textContent = message;
-  $('aviso').hidden = false;
+  const el = $('aviso');
+  if (!el) return;
+  el.textContent = message;
+  el.hidden = false;
   clearTimeout(aviso.timer);
-  aviso.timer = setTimeout(() => $('aviso').hidden = true, 3200);
+  aviso.timer = setTimeout(() => { el.hidden = true; }, 3200);
 }
 
 // ==========================================
 // CONTROL DEL CARRITO LATERAL (DRAWER)
 // ==========================================
 function abrirCarrito() {
-  $('carritoDrawer').classList.add('open');
-  $('cartOverlay').classList.add('open');
-  $('carritoDrawer').setAttribute('aria-hidden', 'false');
+  const drawer = $('carritoDrawer');
+  const overlay = $('cartOverlay');
+  if (!drawer) return;
+  drawer.classList.add('open');
+  drawer.style.transform = 'translateX(0)';
+  drawer.setAttribute('aria-hidden', 'false');
+  if (overlay) {
+    overlay.classList.add('open');
+    overlay.style.opacity = '1';
+    overlay.style.visibility = 'visible';
+  }
   document.body.style.overflow = 'hidden';
 }
 
 function cerrarCarrito() {
-  $('carritoDrawer').classList.remove('open');
-  $('cartOverlay').classList.remove('open');
-  $('carritoDrawer').setAttribute('aria-hidden', 'true');
+  const drawer = $('carritoDrawer');
+  const overlay = $('cartOverlay');
+  if (!drawer) return;
+  drawer.classList.remove('open');
+  drawer.style.transform = 'translateX(100%)';
+  drawer.setAttribute('aria-hidden', 'true');
+  if (overlay) {
+    overlay.classList.remove('open');
+    overlay.style.opacity = '0';
+    overlay.style.visibility = 'hidden';
+  }
   document.body.style.overflow = '';
 }
 
-$('btnAbrirCarrito').addEventListener('click', abrirCarrito);
-$('btnCerrarCarrito').addEventListener('click', cerrarCarrito);
-$('cartOverlay').addEventListener('click', cerrarCarrito);
+document.addEventListener('click', e => {
+  if (e.target.closest('#btnAbrirCarrito')) {
+    e.preventDefault();
+    abrirCarrito();
+  } else if (e.target.closest('#btnCerrarCarrito') || e.target.id === 'cartOverlay') {
+    e.preventDefault();
+    cerrarCarrito();
+  }
+});
 
 // ==========================================
 // CONTROL DE MENÚ MÓVIL Y PESTAÑA ACTIVA
@@ -87,9 +116,9 @@ function marcarNavActivo(seccionId) {
 document.querySelectorAll('#navPrincipal a[data-nav]').forEach(link => {
   link.addEventListener('click', () => {
     marcarNavActivo(link.dataset.nav);
-    if (navPrincipal.classList.contains('nav-open')) {
+    if (navPrincipal && navPrincipal.classList.contains('nav-open')) {
       navPrincipal.classList.remove('nav-open');
-      btnMenuMovil.setAttribute('aria-expanded', 'false');
+      if (btnMenuMovil) btnMenuMovil.setAttribute('aria-expanded', 'false');
     }
   });
 });
@@ -246,30 +275,35 @@ function agregar(id) {
 }
 
 function renderCarrito() {
-  $('cantidadCarrito').textContent = carrito.reduce((n, p) => n + p.cantidad, 0);
-  $('listaCarrito').innerHTML = carrito.length ? carrito.map(p => `
-    <div class="cart-item">
-      <div class="cart-item-top">
-        <div>
-          <strong>${safe(p.nombre)}</strong>
-          <p class="muted">${money(p.precio)} c/u</p>
+  if ($('cantidadCarrito')) {
+    $('cantidadCarrito').textContent = carrito.reduce((n, p) => n + p.cantidad, 0);
+  }
+  if ($('listaCarrito')) {
+    $('listaCarrito').innerHTML = carrito.length ? carrito.map(p => `
+      <div class="cart-item">
+        <div class="cart-item-top">
+          <div>
+            <strong>${safe(p.nombre)}</strong>
+            <p class="muted">${money(p.precio)} c/u</p>
+          </div>
+          <span class="cart-item-subtotal">${money(p.precio * p.cantidad)}</span>
         </div>
-        <span class="cart-item-subtotal">${money(p.precio * p.cantidad)}</span>
-      </div>
-      <div class="cart-item-bottom">
-        <div class="cart-stepper">
-          <button class="secondary" data-cart="restar" data-id="${safe(p.id)}" aria-label="Restar unidad">−</button>
-          <span>${p.cantidad}</span>
-          <button class="secondary" data-cart="sumar" data-id="${safe(p.id)}" aria-label="Sumar unidad">+</button>
+        <div class="cart-item-bottom">
+          <div class="cart-stepper">
+            <button class="secondary" data-cart="restar" data-id="${safe(p.id)}" aria-label="Restar unidad">−</button>
+            <span>${p.cantidad}</span>
+            <button class="secondary" data-cart="sumar" data-id="${safe(p.id)}" aria-label="Sumar unidad">+</button>
+          </div>
+          <button class="btn-remove-item" data-cart="quitar" data-id="${safe(p.id)}">Quitar</button>
         </div>
-        <button class="btn-remove-item" data-cart="quitar" data-id="${safe(p.id)}">Quitar</button>
       </div>
-    </div>
-  `).join('') : '<div class="cart-empty-state"><p>Tu carrito está vacío.</p><p class="muted">Agrega medicamentos desde el catálogo para iniciar tu pedido.</p></div>';
-
-  $('totalCarrito').textContent = carrito.reduce((n, p) => n + p.precio * p.cantidad, 0).toFixed(2);
-  $('btnVaciarCarrito').disabled = !carrito.length;
-  $('btnComprar').disabled = !carrito.length;
+    `).join('') : '<div class="cart-empty-state"><p>Tu carrito está vacío.</p><p class="muted">Agrega medicamentos desde el catálogo para iniciar tu pedido.</p></div>';
+  }
+  if ($('totalCarrito')) {
+    $('totalCarrito').textContent = carrito.reduce((n, p) => n + p.precio * p.cantidad, 0).toFixed(2);
+  }
+  if ($('btnVaciarCarrito')) $('btnVaciarCarrito').disabled = !carrito.length;
+  if ($('btnComprar')) $('btnComprar').disabled = !carrito.length;
 }
 
 $('listaProductos').addEventListener('click', e => {
@@ -279,39 +313,45 @@ $('listaProductos').addEventListener('click', e => {
   else agregar(b.dataset.id);
 });
 
-$('listaCarrito').addEventListener('click', e => {
-  const b = e.target.closest('button[data-cart]');
-  if (!b) return;
-  const item = carrito.find(p => String(p.id) === b.dataset.id);
-  if (!item) return;
+if ($('listaCarrito')) {
+  $('listaCarrito').addEventListener('click', e => {
+    const b = e.target.closest('button[data-cart]');
+    if (!b) return;
+    const item = carrito.find(p => String(p.id) === b.dataset.id);
+    if (!item) return;
 
-  if (b.dataset.cart === 'quitar') {
-    carrito = carrito.filter(p => p !== item);
-  } else if (b.dataset.cart === 'restar') {
-    item.cantidad--;
-    if (!item.cantidad) carrito = carrito.filter(p => p !== item);
-  } else {
-    if (item.cantidad >= item.stock) {
-      aviso('No hay más unidades disponibles.');
-      return;
+    if (b.dataset.cart === 'quitar') {
+      carrito = carrito.filter(p => p !== item);
+    } else if (b.dataset.cart === 'restar') {
+      item.cantidad--;
+      if (!item.cantidad) carrito = carrito.filter(p => p !== item);
+    } else {
+      if (item.cantidad >= item.stock) {
+        aviso('No hay más unidades disponibles.');
+        return;
+      }
+      item.cantidad++;
     }
-    item.cantidad++;
-  }
-  guardarCarrito();
-});
+    guardarCarrito();
+  });
+}
 
-$('btnComprar').onclick = () => {
-  if (!carrito.length) return;
-  carrito = [];
-  guardarCarrito();
-  cerrarCarrito();
-  aviso('Compra realizada con éxito.');
-};
+if ($('btnComprar')) {
+  $('btnComprar').onclick = () => {
+    if (!carrito.length) return;
+    carrito = [];
+    guardarCarrito();
+    cerrarCarrito();
+    aviso('Compra realizada con éxito.');
+  };
+}
 
-$('btnVaciarCarrito').onclick = () => {
-  carrito = [];
-  guardarCarrito();
-};
+if ($('btnVaciarCarrito')) {
+  $('btnVaciarCarrito').onclick = () => {
+    carrito = [];
+    guardarCarrito();
+  };
+}
 
 $('btnCerrarModal').onclick = () => $('modal').hidden = true;
 $('modal').addEventListener('click', e => {
@@ -342,14 +382,10 @@ Promise.allSettled([
   cargarPromociones()
 ]);
 
-// ==========================================
-// REGISTRO DEL SERVICE WORKER (INSTALADOR PWA)
-// ==========================================
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {
       await navigator.serviceWorker.register('/service-worker.js');
-      console.log('Service Worker registrado con éxito.');
     } catch (error) {
       console.error('Error al registrar el Service Worker:', error);
     }
