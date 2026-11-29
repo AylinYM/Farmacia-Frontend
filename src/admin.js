@@ -1,7 +1,7 @@
 // ==========================================
 // 1. IMPORTACIÓN DE SERVICIOS Y PROTECCIÓN DE ACCESO
 // ==========================================
-import { auth } from './firebase.js';
+import { auth } from './js/firebase.js';
 import { signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import { listarEmpleados, crearEmpleado, actualizarEmpleado, eliminarEmpleado } from './js/services/empleadoService.js';
 import { listarProductos, obtenerProducto, crearProducto, actualizarProducto, eliminarProducto } from './js/services/productoService.js';
