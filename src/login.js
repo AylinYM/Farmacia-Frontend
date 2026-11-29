@@ -1,4 +1,4 @@
-import { auth } from './firebase.js';
+import { auth } from './js/firebase.js';
 import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import { obtenerUsuarioPorCorreo } from './js/services/empleadoService.js';
 
