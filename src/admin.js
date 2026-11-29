@@ -19,16 +19,29 @@ if (!usuarioActual) {
     window.location.href = 'index.html';
 }
 
-// Variables globales para saber qué estamos editando
+// Variables globales
 let recursoActual = '';
 let idEdicion = null;
 let listaEmpleadosCache = [];
+
+// Íconos SVG limpios (sin emojis)
+const iconEdit = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+const iconDelete = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
+
+function botonesAccion(tipo, id, esString = false) {
+    const paramId = esString ? `'${id}'` : id;
+    return `
+        <div class="acciones-celda">
+            <button type="button" class="btn-icon edit" title="Editar" aria-label="Editar" onclick="abrirModalEditar('${tipo}', ${paramId})">${iconEdit}</button>
+            <button type="button" class="btn-icon delete" title="Eliminar" aria-label="Eliminar" onclick="borrarRegistro('${tipo}', ${paramId})">${iconDelete}</button>
+        </div>
+    `;
+}
 
 // ==========================================
 // 2. INICIALIZACIÓN AL CARGAR LA PÁGINA
 // ==========================================
 document.addEventListener('DOMContentLoaded', async () => {
-    // Si el rol es "empleado", ocultamos la pestaña de gestión de usuarios/personal
     if (usuarioActual && usuarioActual.rol === 'empleado') {
         const navEmpleados = document.getElementById('nav-empleados');
         const secEmpleados = document.getElementById('sec-empleados');
@@ -38,7 +51,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         await cargarTablaEmpleados();
     }
 
-    // Botón cerrar sesión
     const btnCerrarSesion = document.getElementById('btnCerrarSesion');
     if (btnCerrarSesion) {
         btnCerrarSesion.addEventListener('click', async (e) => {
@@ -62,7 +74,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 // ==========================================
 // 3. FUNCIONES PARA DIBUJAR LAS TABLAS
 // ==========================================
-
 async function cargarTablaEmpleados() {
     const tbody = document.getElementById('tbody-empleados');
     try {
@@ -73,12 +84,9 @@ async function cargarTablaEmpleados() {
             tbody.innerHTML += `
                 <tr>
                     <td>${e.id}</td>
-                    <td>${e.nombre} <br><small style="color:#666;">${e.correo || ''}</small></td>
+                    <td><strong>${e.nombre}</strong><br><small style="color:#64748b;">${e.correo || ''}</small></td>
                     <td>${e.cargo || ''} (${e.rol || 'empleado'})</td>
-                    <td>
-                        <button class="btn-accion" onclick="abrirModalEditar('empleado', '${e.id}')">✏️</button>
-                        <button class="btn-accion" style="color:red;" onclick="borrarRegistro('empleado', '${e.id}')">🗑️</button>
-                    </td>
+                    <td>${botonesAccion('empleado', e.id, true)}</td>
                 </tr>
             `;
         });
@@ -90,23 +98,18 @@ async function cargarTablaEmpleados() {
 async function cargarTablaProductos() {
     const tbody = document.getElementById('tbody-productos');
     tbody.innerHTML = '<tr><td colspan="6">Cargando...</td></tr>';
-    
     try {
         const productos = await listarProductos();
         tbody.innerHTML = '';
-        
         productos.forEach(p => {
             tbody.innerHTML += `
                 <tr>
                     <td>${p.id}</td>
-                    <td>${p.nombre}</td>
+                    <td><strong>${p.nombre}</strong></td>
                     <td>${p.categoria}</td>
                     <td>S/ ${p.precio.toFixed(2)}</td>
                     <td>${p.stock}</td>
-                    <td>
-                        <button class="btn-accion" onclick="abrirModalEditar('producto', ${p.id})">✏️</button>
-                        <button class="btn-accion" style="color:red;" onclick="borrarRegistro('producto', ${p.id})">🗑️</button>
-                    </td>
+                    <td>${botonesAccion('producto', p.id)}</td>
                 </tr>
             `;
         });
@@ -121,17 +124,13 @@ async function cargarTablaCategorias() {
     try {
         const categorias = await listarCategorias();
         tbody.innerHTML = '';
-        
         categorias.forEach(c => {
             tbody.innerHTML += `
                 <tr>
                     <td>${c.id}</td>
-                    <td>${c.nombre}</td>
+                    <td><strong>${c.nombre}</strong></td>
                     <td>${c.descripcion}</td>
-                    <td>
-                        <button class="btn-accion" onclick="abrirModalEditar('categoria', ${c.id})">✏️</button>
-                        <button class="btn-accion" style="color:red;" onclick="borrarRegistro('categoria', ${c.id})">🗑️</button>
-                    </td>
+                    <td>${botonesAccion('categoria', c.id)}</td>
                 </tr>
             `;
         });
@@ -145,16 +144,12 @@ async function cargarTablaLaboratorios() {
     try {
         const laboratorios = await listarLaboratorios();
         tbody.innerHTML = '';
-        
         laboratorios.forEach(l => {
             tbody.innerHTML += `
                 <tr>
                     <td>${l.id}</td>
-                    <td>${l.nombre}</td>
-                    <td>
-                        <button class="btn-accion" onclick="abrirModalEditar('laboratorio', ${l.id})">✏️</button>
-                        <button class="btn-accion" style="color:red;" onclick="borrarRegistro('laboratorio', ${l.id})">🗑️</button>
-                    </td>
+                    <td><strong>${l.nombre}</strong></td>
+                    <td>${botonesAccion('laboratorio', l.id)}</td>
                 </tr>
             `;
         });
@@ -168,19 +163,17 @@ async function cargarTablaPromociones() {
     try {
         const promociones = await listarPromociones();
         tbody.innerHTML = '';
-        
         promociones.forEach(p => {
-            const estado = p.activa ? '🟢 Activa' : '🔴 Inactiva';
+            const estado = p.activa
+                ? '<span class="badge-estado badge-activa">Activa</span>'
+                : '<span class="badge-estado badge-inactiva">Inactiva</span>';
             tbody.innerHTML += `
                 <tr>
                     <td>${p.id}</td>
-                    <td>${p.nombre}</td>
+                    <td><strong>${p.nombre}</strong></td>
                     <td>${p.descuento}%</td>
                     <td>${estado}</td>
-                    <td>
-                        <button class="btn-accion" onclick="abrirModalEditar('promocion', ${p.id})">✏️</button>
-                        <button class="btn-accion" style="color:red;" onclick="borrarRegistro('promocion', ${p.id})">🗑️</button>
-                    </td>
+                    <td>${botonesAccion('promocion', p.id)}</td>
                 </tr>
             `;
         });
@@ -192,7 +185,6 @@ async function cargarTablaPromociones() {
 // ==========================================
 // 4. ELIMINACIÓN Y EDICIÓN
 // ==========================================
-
 window.borrarRegistro = async function(tipoRecurso, id) {
     const confirmar = confirm(`¿Estás seguro de que deseas eliminar este registro de ${tipoRecurso}?`);
     if (!confirmar) return;
@@ -237,7 +229,6 @@ window.abrirModalEditar = async function(tipo, id) {
         if (tipo === 'laboratorio') data = await obtenerLaboratorio(id);
         if (tipo === 'promocion') data = await obtenerPromocion(id);
         if (tipo === 'empleado') data = listaEmpleadosCache.find(e => e.id === id) || null;
-        
         await abrirModal(tipo, data);
     } catch (error) {
         alert("Error al cargar los datos para editar.");
@@ -248,7 +239,7 @@ window.abrirModalEditar = async function(tipo, id) {
 async function abrirModal(tipo, data = null) {
     recursoActual = tipo;
     idEdicion = data ? data.id : null;
-    
+
     let listas = {};
     if (tipo === 'producto') {
         try {
@@ -299,11 +290,8 @@ function generarFormularioHTML(tipo, data, listas = {}) {
             </div>
             <div class="form-group">
                 <label>Categoría</label>
-                <select id="form-categoria">
-                    ${opcionesCategoria}
-                </select>
+                <select id="form-categoria">${opcionesCategoria}</select>
             </div>
-            
             <div class="form-group">
                 <label>Principio activo</label>
                 <input type="text" id="form-principio" placeholder="Ej. Paracetamol" value="${d.principioActivo || ''}">
@@ -318,11 +306,8 @@ function generarFormularioHTML(tipo, data, listas = {}) {
             </div>
             <div class="form-group">
                 <label>Laboratorio</label>
-                <select id="form-laboratorio">
-                    ${opcionesLaboratorio}
-                </select>
+                <select id="form-laboratorio">${opcionesLaboratorio}</select>
             </div>
-
             <div class="form-group">
                 <label>Precio (S/)</label>
                 <input type="number" step="0.10" id="form-precio" placeholder="0.00" value="${d.precio || ''}">
@@ -339,12 +324,10 @@ function generarFormularioHTML(tipo, data, listas = {}) {
                 <label>Descuento (%)</label>
                 <input type="number" id="form-descuento" placeholder="0" value="${d.descuento || ''}">
             </div>
-
             <div class="form-group form-span-4">
                 <label>URL de imagen</label>
                 <input type="text" id="form-imagen" placeholder="https://..." value="${d.imagen || ''}">
             </div>
-
             <div class="form-group form-span-4">
                 <label>Descripción</label>
                 <textarea id="form-descripcion" rows="3" placeholder="Descripción del medicamento">${d.descripcion || ''}</textarea>
@@ -434,9 +417,7 @@ document.getElementById('btnGuardar').addEventListener('click', async () => {
             descripcion: document.getElementById('form-descripcion').value
         };
     } else if (recursoActual === 'laboratorio') {
-        payload = { 
-            nombre: document.getElementById('form-nombre').value 
-        };
+        payload = { nombre: document.getElementById('form-nombre').value };
     } else if (recursoActual === 'promocion') {
         payload = {
             nombre: document.getElementById('form-nombre').value,
@@ -498,9 +479,9 @@ document.getElementById('btnGuardar').addEventListener('click', async () => {
             if (recursoActual === 'promocion') await crearPromocion(payload);
             alert("Registro creado con éxito");
         }
-        
+
         document.getElementById('modalAdmin').hidden = true;
-        
+
         if (recursoActual === 'producto') await cargarTablaProductos();
         if (recursoActual === 'categoria') await cargarTablaCategorias();
         if (recursoActual === 'laboratorio') await cargarTablaLaboratorios();
