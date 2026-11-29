@@ -3,26 +3,14 @@
 
 <head>
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Farmacia | Catálogo de Medicamentos</title>
     <meta name="theme-color" content="#14532d">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" href="/icons/icon-192.png">
 
-    <link
-        rel="stylesheet"
-        href="./src/css/styles.css"
-    >
-
-    <link
-        rel="stylesheet"
-        href="./src/css/styles.css"
-    >
+    <link rel="stylesheet" href="./src/css/styles.css">
 </head>
 
 <body>
@@ -31,254 +19,172 @@
          ENCABEZADO
     ========================== -->
     <header class="header">
-
         <div class="container">
-
             <h1>Farmacia Salud+</h1>
 
-            <nav class="nav">
-
-                <a href="#inicio">
-                    Inicio
-                </a>
-
-                <a href="#productos">
-                    Productos
-                </a>
-
-                <a href="#promociones">
-                    Promociones
-                </a>
-
+            <nav class="nav" id="navPrincipal">
+                <a href="#inicio">Inicio</a>
+                <a href="#productos">Productos</a>
+                <a href="#promociones">Promociones</a>
                 <a href="#carrito">
-                    🛒 Carrito
-                    (<span id="cantidadCarrito">0</span>)
+                    🛒 Carrito (<span id="cantidadCarrito">0</span>)
                 </a>
-
-                <a href="login.html">
-                    Iniciar Sesión
-                </a>
-
+                <a href="login.html" id="btnLoginNav">Iniciar Sesión</a>
             </nav>
-
         </div>
-
     </header>
-
 
     <!-- =========================
          INICIO
     ========================== -->
     <main>
-
-        <section
-            id="inicio"
-            class="inicio"
-        >
-
+        <section id="inicio" class="inicio">
             <div class="container">
-
-                <h2>
-                    Encuentra los medicamentos que necesitas
-                </h2>
-
+                <h2>Encuentra los medicamentos que necesitas</h2>
                 <p>
                     Consulta nuestro catálogo de medicamentos,
                     precios, categorías y laboratorios.
                 </p>
-
             </div>
-
         </section>
-
 
         <!-- =========================
              CATÁLOGO
         ========================== -->
-        <section
-            id="productos"
-            class="container"
-        >
+        <section id="productos" class="container">
+            <h2>Catálogo de medicamentos</h2>
 
-            <h2>
-                Catálogo de medicamentos
-            </h2>
-
-
-            <!-- =========================
-                 BÚSQUEDA Y FILTROS
-            ========================== -->
+            <!-- BÚSQUEDA Y FILTROS -->
             <div class="filtros">
-
-
-                <!-- Búsqueda -->
                 <div class="filtro-grupo">
-
-                    <label for="buscarProducto">
-                        Buscar medicamento
-                    </label>
-
+                    <label for="buscarProducto">Buscar medicamento</label>
                     <input
                         type="text"
                         id="buscarProducto"
                         placeholder="Nombre, código o principio activo..."
                     >
-
                 </div>
 
-
-                <!-- Categorías -->
                 <div class="filtro-grupo">
-
-                    <label for="filtroCategoria">
-                        Categoría
-                    </label>
-
+                    <label for="filtroCategoria">Categoría</label>
                     <select id="filtroCategoria">
-
-                        <option value="">
-                            Todas las categorías
-                        </option>
-
+                        <option value="">Todas las categorías</option>
                     </select>
-
                 </div>
 
-
-                <!-- Laboratorios -->
                 <div class="filtro-grupo">
-
-                    <label for="filtroLaboratorio">
-                        Laboratorio
-                    </label>
-
+                    <label for="filtroLaboratorio">Laboratorio</label>
                     <select id="filtroLaboratorio">
-
-                        <option value="">
-                            Todos los laboratorios
-                        </option>
-
+                        <option value="">Todos los laboratorios</option>
                     </select>
-
                 </div>
 
-
-                <!-- Limpiar -->
                 <div class="filtro-grupo">
-
-                    <button
-                        type="button"
-                        id="btnLimpiarFiltros"
-                    >
+                    <button type="button" id="btnLimpiarFiltros">
                         Limpiar filtros
                     </button>
-
                 </div>
-
             </div>
 
+            <!-- ESTADO DE CARGA -->
+            <div id="estadoProductos">Cargando medicamentos...</div>
 
-            <!-- =========================
-                 ESTADO DE CARGA
-            ========================== -->
-            <div id="estadoProductos">
-
-                Cargando medicamentos...
-
-            </div>
-
-
-            <!-- =========================
-                 PRODUCTOS
-            ========================== -->
-            <div id="listaProductos">
-
-                <!--
-                    Los medicamentos se cargarán
-                    dinámicamente desde la API.
-                -->
-
-            </div>
-
+            <!-- PRODUCTOS -->
+            <div id="listaProductos"></div>
         </section>
-
 
         <!-- =========================
              PROMOCIONES
-             La implementaremos después
         ========================== -->
-        <section
-            id="promociones"
-            class="container"
-        >
-
-            <h2>
-                Promociones
-            </h2>
-
+        <section id="promociones" class="container">
+            <h2>Promociones</h2>
             <div id="listaPromociones">
-
-                <p>
-                    Cargando promociones...
-                </p>
-
+                <p>Cargando promociones...</p>
             </div>
-
         </section>
-
 
         <!-- =========================
              CARRITO
-             Lo implementaremos después
         ========================== -->
-        <section
-            id="carrito"
-            class="container"
-        >
-
-            <h2>
-                Mi carrito
-            </h2>
-
+        <section id="carrito" class="container">
+            <h2>Mi carrito</h2>
             <div id="listaCarrito">
-
-                <p>
-                    Tu carrito está vacío.
-                </p>
-
+                <p>Tu carrito está vacío.</p>
             </div>
 
-            <div class="cart-total"><strong>Total: S/ <span id="totalCarrito">0.00</span></strong><div class="checkout-actions"><button id="btnComprar" type="button">Comprar ahora</button><button id="btnVaciarCarrito" class="secondary" type="button">Vaciar carrito</button></div></div>
+            <div class="cart-total">
+                <strong>Total: S/ <span id="totalCarrito">0.00</span></strong>
+                <div class="checkout-actions">
+                    <button id="btnComprar" type="button">Comprar ahora</button>
+                    <button id="btnVaciarCarrito" class="secondary" type="button">Vaciar carrito</button>
+                </div>
+            </div>
         </section>
-
     </main>
 
-
     <div id="aviso" class="toast" role="status" hidden></div>
-    <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitulo" hidden><div class="modal-content"><button id="btnCerrarModal" class="close-modal" type="button" aria-label="Cerrar">×</button><div id="detalleContenido"></div></div></div>
+    <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitulo" hidden>
+        <div class="modal-content">
+            <button id="btnCerrarModal" class="close-modal" type="button" aria-label="Cerrar">×</button>
+            <div id="detalleContenido"></div>
+        </div>
+    </div>
+
     <!-- =========================
          PIE DE PÁGINA
     ========================== -->
     <footer>
-
         <div class="container">
-
-            <p>
-                Farmacia Salud+ - Catálogo de medicamentos
-            </p>
-
+            <p>Farmacia Salud+ - Catálogo de medicamentos</p>
         </div>
-
     </footer>
-
 
     <!-- =========================
          JAVASCRIPT PRINCIPAL
     ========================== -->
-    <script
-        type="module"
-        src="./src/app.js"
-    ></script>
+    <script type="module" src="./src/app.js"></script>
+
+    <!-- =========================
+         CONTROL DE SESIÓN EN BARRA SUPERIOR
+    ========================== -->
+    <script type="module">
+        import { auth } from './src/firebase.js';
+        import { signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        const sesion = sessionStorage.getItem('usuarioFarmacia');
+        if (sesion) {
+            const usuario = JSON.parse(sesion);
+            const primerNombre = usuario.nombre ? usuario.nombre.split(' ')[0] : 'Usuario';
+            const btnLoginNav = document.getElementById('btnLoginNav');
+
+            if (btnLoginNav) {
+                if (usuario.rol === 'admin' || usuario.rol === 'empleado') {
+                    btnLoginNav.href = 'admin.html';
+                    btnLoginNav.textContent = '⚙️ Panel Admin';
+                } else {
+                    btnLoginNav.href = '#inicio';
+                    btnLoginNav.textContent = `👤 Hola, ${primerNombre}`;
+                }
+
+                const btnSalir = document.createElement('a');
+                btnSalir.href = '#';
+                btnSalir.textContent = 'Cerrar Sesión';
+                btnSalir.style.color = '#fca5a5';
+                btnSalir.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    try {
+                        await signOut(auth);
+                    } catch (err) {
+                        console.error(err);
+                    }
+                    sessionStorage.removeItem('usuarioFarmacia');
+                    window.location.href = 'login.html';
+                });
+
+                btnLoginNav.insertAdjacentElement('afterend', btnSalir);
+            }
+        }
+    </script>
 
 </body>
 
