@@ -1,19 +1,58 @@
 // ==========================================
-// 1. IMPORTACIÓN DE SERVICIOS
+// 1. IMPORTACIÓN DE SERVICIOS Y PROTECCIÓN DE ACCESO
 // ==========================================
+import { auth } from './firebase.js';
+import { signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import { listarEmpleados, crearEmpleado, actualizarEmpleado, eliminarEmpleado } from './js/services/empleadoService.js';
 import { listarProductos, obtenerProducto, crearProducto, actualizarProducto, eliminarProducto } from './js/services/productoService.js';
 import { listarCategorias, obtenerCategoria, crearCategoria, actualizarCategoria, eliminarCategoria } from './js/services/categoriaService.js';
 import { listarLaboratorios, obtenerLaboratorio, crearLaboratorio, actualizarLaboratorio, eliminarLaboratorio } from './js/services/laboratorioService.js';
 import { listarPromociones, obtenerPromocion, crearPromocion, actualizarPromocion, eliminarPromocion } from './js/services/promocionService.js';
 
+// Verificar sesión y rol antes de mostrar el panel
+const sesionGuardada = sessionStorage.getItem('usuarioFarmacia');
+const usuarioActual = sesionGuardada ? JSON.parse(sesionGuardada) : null;
+
+if (!usuarioActual) {
+    window.location.href = 'login.html';
+} else if (usuarioActual.rol === 'cliente') {
+    window.location.href = 'index.html';
+}
+
 // Variables globales para saber qué estamos editando
 let recursoActual = '';
 let idEdicion = null;
+let listaEmpleadosCache = [];
+
 // ==========================================
 // 2. INICIALIZACIÓN AL CARGAR LA PÁGINA
 // ==========================================
 document.addEventListener('DOMContentLoaded', async () => {
+    // Si el rol es "empleado", ocultamos la pestaña de gestión de usuarios/personal
+    if (usuarioActual && usuarioActual.rol === 'empleado') {
+        const navEmpleados = document.getElementById('nav-empleados');
+        const secEmpleados = document.getElementById('sec-empleados');
+        if (navEmpleados) navEmpleados.style.display = 'none';
+        if (secEmpleados) secEmpleados.style.display = 'none';
+    } else {
+        await cargarTablaEmpleados();
+    }
+
+    // Botón cerrar sesión
+    const btnCerrarSesion = document.getElementById('btnCerrarSesion');
+    if (btnCerrarSesion) {
+        btnCerrarSesion.addEventListener('click', async (e) => {
+            e.preventDefault();
+            try {
+                await signOut(auth);
+            } catch (err) {
+                console.error(err);
+            }
+            sessionStorage.removeItem('usuarioFarmacia');
+            window.location.href = 'login.html';
+        });
+    }
+
     await cargarTablaProductos();
     await cargarTablaCategorias();
     await cargarTablaLaboratorios();
@@ -28,14 +67,14 @@ async function cargarTablaEmpleados() {
     const tbody = document.getElementById('tbody-empleados');
     try {
         const empleados = await listarEmpleados();
+        listaEmpleadosCache = empleados;
         tbody.innerHTML = '';
         empleados.forEach(e => {
-            // Nota: Los IDs de Firebase son letras y números (strings), por eso llevan comillas '${e.id}'
             tbody.innerHTML += `
                 <tr>
                     <td>${e.id}</td>
-                    <td>${e.nombre}</td>
-                    <td>${e.cargo}</td>
+                    <td>${e.nombre} <br><small style="color:#666;">${e.correo || ''}</small></td>
+                    <td>${e.cargo || ''} (${e.rol || 'empleado'})</td>
                     <td>
                         <button class="btn-accion" onclick="abrirModalEditar('empleado', '${e.id}')">✏️</button>
                         <button class="btn-accion" style="color:red;" onclick="borrarRegistro('empleado', '${e.id}')">🗑️</button>
@@ -151,14 +190,8 @@ async function cargarTablaPromociones() {
 }
 
 // ==========================================
-// 4. PREPARACIÓN PARA MODALES Y ELIMINACIÓN
-// (Se exponen a window para que los botones HTML las detecten)
+// 4. ELIMINACIÓN Y EDICIÓN
 // ==========================================
-
-window.abrirModalEditar = function(tipoRecurso, id) {
-    console.log(`Preparando para editar el recurso: ${tipoRecurso} con ID: ${id}`);
-    // Aquí implementaremos la lógica del formulario en el siguiente paso
-};
 
 window.borrarRegistro = async function(tipoRecurso, id) {
     const confirmar = confirm(`¿Estás seguro de que deseas eliminar este registro de ${tipoRecurso}?`);
@@ -171,7 +204,6 @@ window.borrarRegistro = async function(tipoRecurso, id) {
         if (tipoRecurso === 'promocion') await eliminarPromocion(id);
         if (tipoRecurso === 'empleado') await eliminarEmpleado(id);
 
-        // Recargar la tabla correspondiente después de eliminar
         if (tipoRecurso === 'producto') await cargarTablaProductos();
         if (tipoRecurso === 'categoria') await cargarTablaCategorias();
         if (tipoRecurso === 'laboratorio') await cargarTablaLaboratorios();
@@ -185,18 +217,12 @@ window.borrarRegistro = async function(tipoRecurso, id) {
     }
 };
 
-// ==========================================
-// 5. LÓGICA DEL MODAL Y EVENTOS DE BOTONES "NUEVO"
-// ==========================================
-
 const modal = document.getElementById('modalAdmin');
 const modalTitulo = document.getElementById('modalTitulo');
 const modalContenido = document.getElementById('modalFormularioContenido');
 
-// Botones de cerrar modal
 document.getElementById('btnCerrarModalAdmin').addEventListener('click', () => modal.hidden = true);
 
-// Eventos para botones "+ Nuevo"
 document.getElementById('btnNuevoProducto').addEventListener('click', () => abrirModal('producto'));
 document.getElementById('btnNuevaCategoria').addEventListener('click', () => abrirModal('categoria'));
 document.getElementById('btnNuevoLaboratorio').addEventListener('click', () => abrirModal('laboratorio'));
@@ -210,6 +236,7 @@ window.abrirModalEditar = async function(tipo, id) {
         if (tipo === 'categoria') data = await obtenerCategoria(id);
         if (tipo === 'laboratorio') data = await obtenerLaboratorio(id);
         if (tipo === 'promocion') data = await obtenerPromocion(id);
+        if (tipo === 'empleado') data = listaEmpleadosCache.find(e => e.id === id) || null;
         
         await abrirModal(tipo, data);
     } catch (error) {
@@ -218,12 +245,10 @@ window.abrirModalEditar = async function(tipo, id) {
     }
 };
 
-// Función central para abrir el modal (ahora es asíncrona para cargar los selects)
 async function abrirModal(tipo, data = null) {
     recursoActual = tipo;
     idEdicion = data ? data.id : null;
     
-    // Si vamos a abrir un producto, traemos las categorías y laboratorios para los <select>
     let listas = {};
     if (tipo === 'producto') {
         try {
@@ -240,14 +265,13 @@ async function abrirModal(tipo, data = null) {
 }
 
 // ==========================================
-// 6. GENERACIÓN DINÁMICA DE FORMULARIOS (DISEÑO GRID)
+// 5. GENERACIÓN DINÁMICA DE FORMULARIOS (DISEÑO GRID)
 // ==========================================
 function generarFormularioHTML(tipo, data, listas = {}) {
     const d = data || {};
     let html = '<div class="form-grid">';
 
     if (tipo === 'producto') {
-        // Construir opciones de Categorías
         let opcionesCategoria = '<option value="">Seleccionar...</option>';
         if (listas.categorias) {
             listas.categorias.forEach(c => {
@@ -256,7 +280,6 @@ function generarFormularioHTML(tipo, data, listas = {}) {
             });
         }
 
-        // Construir opciones de Laboratorios
         let opcionesLaboratorio = '<option value="">Seleccionar...</option>';
         if (listas.laboratorios) {
             listas.laboratorios.forEach(l => {
@@ -266,7 +289,6 @@ function generarFormularioHTML(tipo, data, listas = {}) {
         }
 
         html += `
-            <!-- Fila 1 -->
             <div class="form-group">
                 <label>Código</label>
                 <input type="text" id="form-codigo" placeholder="Ej. MED001" value="${d.codigo || ''}">
@@ -282,7 +304,6 @@ function generarFormularioHTML(tipo, data, listas = {}) {
                 </select>
             </div>
             
-            <!-- Fila 2 -->
             <div class="form-group">
                 <label>Principio activo</label>
                 <input type="text" id="form-principio" placeholder="Ej. Paracetamol" value="${d.principioActivo || ''}">
@@ -302,7 +323,6 @@ function generarFormularioHTML(tipo, data, listas = {}) {
                 </select>
             </div>
 
-            <!-- Fila 3 -->
             <div class="form-group">
                 <label>Precio (S/)</label>
                 <input type="number" step="0.10" id="form-precio" placeholder="0.00" value="${d.precio || ''}">
@@ -320,13 +340,11 @@ function generarFormularioHTML(tipo, data, listas = {}) {
                 <input type="number" id="form-descuento" placeholder="0" value="${d.descuento || ''}">
             </div>
 
-            <!-- Fila 4 -->
             <div class="form-group form-span-4">
                 <label>URL de imagen</label>
                 <input type="text" id="form-imagen" placeholder="https://..." value="${d.imagen || ''}">
             </div>
 
-            <!-- Fila 5 -->
             <div class="form-group form-span-4">
                 <label>Descripción</label>
                 <textarea id="form-descripcion" rows="3" placeholder="Descripción del medicamento">${d.descripcion || ''}</textarea>
@@ -370,24 +388,35 @@ function generarFormularioHTML(tipo, data, listas = {}) {
             </div>
         `;
     } else if (tipo === 'empleado') {
-    html += `
-        <div class="form-group form-span-2">
-            <label>Nombre del Empleado</label>
-            <input type="text" id="form-nombre" value="${d.nombre || ''}">
-        </div>
-        <div class="form-group form-span-2">
-            <label>Cargo</label>
-            <input type="text" id="form-cargo" value="${d.cargo || ''}">
-        </div>
-    `;
+        html += `
+            <div class="form-group form-span-2">
+                <label>Nombre Completo</label>
+                <input type="text" id="form-nombre" placeholder="Ej. Valeria Ríos" value="${d.nombre || ''}">
+            </div>
+            <div class="form-group form-span-2">
+                <label>Correo Electrónico</label>
+                <input type="email" id="form-correo" placeholder="empleado@farmacia.com" value="${d.correo || ''}">
+            </div>
+            <div class="form-group form-span-2">
+                <label>Cargo</label>
+                <input type="text" id="form-cargo" placeholder="Ej. Químico Farmacéutico" value="${d.cargo || ''}">
+            </div>
+            <div class="form-group form-span-2">
+                <label>Rol en el Sistema</label>
+                <select id="form-rol">
+                    <option value="empleado" ${d.rol === 'empleado' ? 'selected' : ''}>Empleado</option>
+                    <option value="admin" ${d.rol === 'admin' ? 'selected' : ''}>Administrador</option>
+                </select>
+            </div>
+        `;
     }
-    
 
     html += '</div>';
     return html;
 }
+
 // ==========================================
-// 7. GUARDAR DATOS (POST Y PUT)
+// 6. GUARDAR DATOS (POST Y PUT)
 // ==========================================
 document.getElementById('btnGuardar').addEventListener('click', async () => {
     let payload = {};
@@ -424,17 +453,18 @@ document.getElementById('btnGuardar').addEventListener('click', async () => {
             imagen: document.getElementById('form-imagen').value,
             descripcion: document.getElementById('form-descripcion').value
         };
-        
     } else if (recursoActual === 'empleado') {
         payload = {
             nombre: document.getElementById('form-nombre').value,
-            cargo: document.getElementById('form-cargo').value
+            correo: document.getElementById('form-correo').value.toLowerCase().trim(),
+            cargo: document.getElementById('form-cargo').value,
+            rol: document.getElementById('form-rol').value
         };
     }
 
     try {
         if (idEdicion) {
-            payload.id = idEdicion;
+            if (recursoActual !== 'empleado') payload.id = idEdicion;
             if (recursoActual === 'producto') await actualizarProducto(idEdicion, payload);
             if (recursoActual === 'categoria') await actualizarCategoria(idEdicion, payload);
             if (recursoActual === 'laboratorio') await actualizarLaboratorio(idEdicion, payload);
