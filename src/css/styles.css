@@ -360,3 +360,61 @@ button.secondary:hover:not(:disabled) {
   border-radius: 16px;
   padding: 20px;
   box-shadow:
+
+/* Corrección estricta de tamaño de imágenes en tarjetas y modal */
+.producto-card {
+  overflow: hidden;
+  min-width: 0;
+}
+
+.product-symbol {
+  width: 100%;
+  height: 160px !important;
+  max-height: 160px !important;
+  min-height: 160px !important;
+  padding: 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  position: relative;
+}
+
+.product-symbol .product-image {
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 136px !important;
+  object-fit: contain !important;
+  display: block;
+}
+
+.product-symbol .image-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #087f5b;
+}
+
+.detail-image {
+  width: 100%;
+  height: 200px !important;
+  max-height: 200px !important;
+  overflow: hidden !important;
+}
+
+.detail-image img {
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 180px !important;
+  object-fit: contain !important;
+}
+
+.cart-drawer {
+  z-index: 9999 !important;
+}
+
+.cart-overlay {
+  z-index: 9998 !important;
+}
