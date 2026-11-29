@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Farmacia Salud+ | Iniciar Sesión</title>
+    <meta name="theme-color" content="#14532d">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/icons/icon-192.png">
+    <link rel="stylesheet" href="./src/css/styles.css" />
+    <style>
+      .login-wrapper {
+        min-height: calc(100vh - 90px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .login-card {
+        background: #ffffff;
+        width: 100%;
+        max-width: 400px;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        border-top: 5px solid #14532d;
+      }
+      .login-card h2 {
+        margin-bottom: 8px;
+        color: #14532d;
+        text-align: center;
+      }
+      .login-card p {
+        text-align: center;
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 22px;
+      }
+      .login-group {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 15px;
+      }
+      .login-group label {
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 6px;
+        color: #333;
+      }
+      .login-group input {
+        padding: 11px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+      .login-group input:focus {
+        outline: none;
+        border-color: #14532d;
+      }
+      .btn-login {
+        width: 100%;
+        padding: 12px;
+        background-color: #14532d;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 5px;
+      }
+      .btn-login:hover {
+        background-color: #166534;
+      }
+      .login-error {
+        background-color: #fee2e2;
+        color: #b91c1c;
+        padding: 10px;
+        border-radius: 6px;
+        font-size: 13px;
+        margin-bottom: 15px;
+        text-align: center;
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <div class="container">
+        <h1>Farmacia Salud+</h1>
+        <nav class="nav">
+          <a href="index.html">Volver al Catálogo</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="login-wrapper">
+      <div class="login-card">
+        <h2>Iniciar Sesión</h2>
+        <p>Ingresa con tu cuenta de cliente, empleado o administrador</p>
+
+        <div id="loginError" class="login-error"></div>
+
+        <form id="formLogin">
+          <div class="login-group">
+            <label for="correo">Correo electrónico</label>
+            <input type="email" id="correo" placeholder="ejemplo@farmacia.com" required />
+          </div>
+
+          <div class="login-group">
+            <label for="password">Contraseña</label>
+            <input type="password" id="password" placeholder="••••••••" required />
+          </div>
+
+          <button type="submit" class="btn-login" id="btnIngresar">Ingresar</button>
+        </form>
+      </div>
+    </main>
+
+    <script type="module" src="./src/login.js"></script>
+  </body>
+</html>
