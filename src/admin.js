@@ -1,7 +1,7 @@
 // ==========================================
 // 1. IMPORTACIÓN DE SERVICIOS Y PROTECCIÓN DE ACCESO
 // ==========================================
-import { auth } from './js/firebase.js';
+import { auth, registrarUsuarioAuth } from './js/firebase.js';
 import { signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import { listarEmpleados, crearEmpleado, actualizarEmpleado, eliminarEmpleado } from './js/services/empleadoService.js';
 import { listarProductos, obtenerProducto, crearProducto, actualizarProducto, eliminarProducto } from './js/services/productoService.js';
@@ -388,6 +388,7 @@ function generarFormularioHTML(tipo, data, listas = {}) {
             </div>
         `;
     } else if (tipo === 'empleado') {
+        const esNuevo = !data;
         html += `
             <div class="form-group form-span-2">
                 <label>Nombre Completo</label>
@@ -395,13 +396,19 @@ function generarFormularioHTML(tipo, data, listas = {}) {
             </div>
             <div class="form-group form-span-2">
                 <label>Correo Electrónico</label>
-                <input type="email" id="form-correo" placeholder="empleado@farmacia.com" value="${d.correo || ''}">
+                <input type="email" id="form-correo" placeholder="empleado@farmacia.com" value="${d.correo || ''}" ${esNuevo ? '' : 'readonly'}>
             </div>
+            ${esNuevo ? `
             <div class="form-group form-span-2">
+                <label>Contraseña de acceso</label>
+                <input type="password" id="form-password" placeholder="Mínimo 6 caracteres">
+            </div>
+            ` : ''}
+            <div class="form-group ${esNuevo ? '' : 'form-span-2'}">
                 <label>Cargo</label>
                 <input type="text" id="form-cargo" placeholder="Ej. Químico Farmacéutico" value="${d.cargo || ''}">
             </div>
-            <div class="form-group form-span-2">
+            <div class="form-group ${esNuevo ? '' : 'form-span-2'}">
                 <label>Rol en el Sistema</label>
                 <select id="form-rol">
                     <option value="empleado" ${d.rol === 'empleado' ? 'selected' : ''}>Empleado</option>
@@ -455,9 +462,9 @@ document.getElementById('btnGuardar').addEventListener('click', async () => {
         };
     } else if (recursoActual === 'empleado') {
         payload = {
-            nombre: document.getElementById('form-nombre').value,
+            nombre: document.getElementById('form-nombre').value.trim(),
             correo: document.getElementById('form-correo').value.toLowerCase().trim(),
-            cargo: document.getElementById('form-cargo').value,
+            cargo: document.getElementById('form-cargo').value.trim(),
             rol: document.getElementById('form-rol').value
         };
     }
@@ -472,11 +479,23 @@ document.getElementById('btnGuardar').addEventListener('click', async () => {
             if (recursoActual === 'empleado') await actualizarEmpleado(idEdicion, payload);
             alert("Registro actualizado con éxito");
         } else {
+            if (recursoActual === 'empleado') {
+                const password = document.getElementById('form-password').value;
+                if (!payload.nombre || !payload.correo || !password) {
+                    alert("Completa el nombre, el correo y la contraseña.");
+                    return;
+                }
+                if (password.length < 6) {
+                    alert("La contraseña debe tener al menos 6 caracteres.");
+                    return;
+                }
+                await registrarUsuarioAuth(payload.correo, password);
+                await crearEmpleado(payload);
+            }
             if (recursoActual === 'producto') await crearProducto(payload);
             if (recursoActual === 'categoria') await crearCategoria(payload);
             if (recursoActual === 'laboratorio') await crearLaboratorio(payload);
             if (recursoActual === 'promocion') await crearPromocion(payload);
-            if (recursoActual === 'empleado') await crearEmpleado(payload);
             alert("Registro creado con éxito");
         }
         
@@ -489,7 +508,15 @@ document.getElementById('btnGuardar').addEventListener('click', async () => {
         if (recursoActual === 'empleado') await cargarTablaEmpleados();
 
     } catch (error) {
-        alert("Ocurrió un error al guardar.");
+        if (error.code === 'auth/email-already-in-use') {
+            alert("Ese correo ya está registrado en Firebase Authentication.");
+        } else if (error.code === 'auth/invalid-email') {
+            alert("El formato del correo electrónico no es válido.");
+        } else if (error.code === 'auth/weak-password') {
+            alert("La contraseña es muy débil (usa mínimo 6 caracteres).");
+        } else {
+            alert("Ocurrió un error al guardar.");
+        }
         console.error(error);
     }
 });
