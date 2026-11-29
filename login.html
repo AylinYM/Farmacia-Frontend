@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Farmacia Salud+ | Iniciar Sesión</title>
+    <title>Farmacia Salud+ | Acceso de Usuarios</title>
     <meta name="theme-color" content="#14532d">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" href="/icons/icon-192.png">
@@ -19,7 +19,7 @@
       .login-card {
         background: #ffffff;
         width: 100%;
-        max-width: 400px;
+        max-width: 410px;
         padding: 30px;
         border-radius: 12px;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
@@ -30,7 +30,7 @@
         color: #14532d;
         text-align: center;
       }
-      .login-card p {
+      .login-card p.subtitulo {
         text-align: center;
         color: #666;
         font-size: 14px;
@@ -72,6 +72,10 @@
       .btn-login:hover {
         background-color: #166534;
       }
+      .btn-login:disabled {
+        background-color: #9ca3af;
+        cursor: not-allowed;
+      }
       .login-error {
         background-color: #fee2e2;
         color: #b91c1c;
@@ -81,6 +85,18 @@
         margin-bottom: 15px;
         text-align: center;
         display: none;
+      }
+      .login-switch {
+        margin-top: 18px;
+        text-align: center;
+        font-size: 14px;
+        color: #4b5563;
+      }
+      .login-switch a {
+        color: #14532d;
+        font-weight: 600;
+        text-decoration: underline;
+        cursor: pointer;
       }
     </style>
   </head>
@@ -96,24 +112,60 @@
 
     <main class="login-wrapper">
       <div class="login-card">
-        <h2>Iniciar Sesión</h2>
-        <p>Ingresa con tu cuenta de cliente, empleado o administrador</p>
-
         <div id="loginError" class="login-error"></div>
 
-        <form id="formLogin">
-          <div class="login-group">
-            <label for="correo">Correo electrónico</label>
-            <input type="email" id="correo" placeholder="ejemplo@farmacia.com" required />
-          </div>
+        <!-- VISTA 1: INICIAR SESIÓN -->
+        <div id="vistaLogin">
+          <h2>Iniciar Sesión</h2>
+          <p class="subtitulo">Ingresa con tu cuenta de cliente, empleado o administrador</p>
 
-          <div class="login-group">
-            <label for="password">Contraseña</label>
-            <input type="password" id="password" placeholder="••••••••" required />
-          </div>
+          <form id="formLogin">
+            <div class="login-group">
+              <label for="correo">Correo electrónico</label>
+              <input type="email" id="correo" placeholder="ejemplo@farmacia.com" required />
+            </div>
 
-          <button type="submit" class="btn-login" id="btnIngresar">Ingresar</button>
-        </form>
+            <div class="login-group">
+              <label for="password">Contraseña</label>
+              <input type="password" id="password" placeholder="••••••••" required />
+            </div>
+
+            <button type="submit" class="btn-login" id="btnIngresar">Ingresar</button>
+          </form>
+
+          <div class="login-switch">
+            ¿Eres cliente nuevo? <a id="irARegistro">Regístrate aquí</a>
+          </div>
+        </div>
+
+        <!-- VISTA 2: REGISTRO DE CLIENTE -->
+        <div id="vistaRegistro" style="display: none;">
+          <h2>Crear Cuenta</h2>
+          <p class="subtitulo">Regístrate como cliente para realizar tus pedidos</p>
+
+          <form id="formRegistro">
+            <div class="login-group">
+              <label for="regNombre">Nombre completo</label>
+              <input type="text" id="regNombre" placeholder="Ej. María Gómez" required />
+            </div>
+
+            <div class="login-group">
+              <label for="regCorreo">Correo electrónico</label>
+              <input type="email" id="regCorreo" placeholder="tu.correo@gmail.com" required />
+            </div>
+
+            <div class="login-group">
+              <label for="regPassword">Contraseña</label>
+              <input type="password" id="regPassword" placeholder="Mínimo 6 caracteres" minlength="6" required />
+            </div>
+
+            <button type="submit" class="btn-login" id="btnRegistrar">Registrarme</button>
+          </form>
+
+          <div class="login-switch">
+            ¿Ya tienes una cuenta? <a id="irALogin">Inicia sesión</a>
+          </div>
+        </div>
       </div>
     </main>
 
